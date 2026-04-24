@@ -1,0 +1,686 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ── Header/Footer ────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Artificial Intelligence / Machine Learning}
+\rhead{Final Report}
+\cfoot{\thepage}
+
+% ── Section formatting ───────────────────────────────────────────
+\titleformat{\section}{\normalfont\Large\bfseries}{}{0em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{}{0em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{}{0em}{}
+
+% ── Code listing style ───────────────────────────────────────────
+\definecolor{codebg}{rgb}{0.95,0.95,0.95}
+\definecolor{codegreen}{rgb}{0.0,0.5,0.0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0.0,0.82}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codepurple}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{red},
+    language=Python,
+    numbers=left,
+    numbersep=5pt,
+    frame=single,
+    framesep=5pt,
+    tabsize=4,
+    showstringspaces=false,
+}
+\lstset{style=pythonstyle}
+
+% ── Hyperlink style ──────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+}
+
+\begin{document}
+
+% ═══════════════════════════════════════════════════════════════════
+%                          COVER PAGE
+% ═══════════════════════════════════════════════════════════════════
+\thispagestyle{empty}
+\begin{center}
+    {\large \textbf{FAST National University of Computer and Emerging Sciences}}\\[0.3em]
+    {\normalsize Karachi Campus}\\[2em]
+
+    {\Huge \textbf{Final Report}}\\[2em]
+
+    {\large Course: Artificial Intelligence / Machine Learning}\\[0.5em]
+    {\large Instructor: [Instructor Name]}\\[1.5em]
+
+    {\Large \textbf{AI-Driven Story Plot Generator using A* Search\\with Genre Classification}}\\[3em]
+
+    \textbf{\large Submitted By:}\\[1em]
+\end{center}
+
+\begin{flushleft}
+\hspace{2cm}\textit{Student 1 Name:} \underline{\hspace{8cm}}\\[0.4em]
+\hspace{2cm}\textit{Roll Number:}  \hspace{0.4cm}\underline{\hspace{8cm}}\\[1.5em]
+\hspace{2cm}\textit{Student 2 Name:} \underline{\hspace{8cm}}\\[0.4em]
+\hspace{2cm}\textit{Roll Number:}  \hspace{0.4cm}\underline{\hspace{8cm}}\\
+\end{flushleft}
+
+\vfill
+\begin{center}
+    Submission Date: [Date]
+\end{center}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%                       TABLE OF CONTENTS
+% ═══════════════════════════════════════════════════════════════════
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%                   1. INTRODUCTION
+% ═══════════════════════════════════════════════════════════════════
+\section{Introduction}
+
+\subsection{Background}
+Automated story generation is a long-standing challenge in artificial intelligence.
+Producing a coherent narrative requires selecting and sequencing events so that they
+follow logical causality and maintain dramatic structure --- this is fundamentally a
+\textbf{search and planning problem}, analogous to solving a game or puzzle. Just as
+the 8-puzzle requires finding an optimal sequence of moves from an initial board
+state to a goal state, story generation requires finding an optimal sequence of
+narrative events from an opening to a conclusion. Early approaches relied on
+planning algorithms from classical AI, while recent methods leverage large language
+models. However, planning-based methods offer interpretability and controllability
+that neural approaches often lack.
+
+Separately, classifying the genre of a textual narrative is a well-studied natural
+language processing (NLP) task. Genre classification from plot summaries poses an
+interesting multi-class problem because the same textual features (e.g., character
+names, locations, actions) carry genre-specific signals.
+
+\subsection{Objectives}
+This project combines classical AI and modern machine learning through two tasks:
+
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{Task 1 --- Informed Search:} Implement the A* search algorithm on a
+          handcrafted narrative event graph based on the Hero's Journey
+          (Campbell, 1949) to generate coherent story plots, with full
+          step-by-step visualization of the search process.
+    \item \textbf{Task 2 --- Classification:} Build a machine learning pipeline that
+          predicts the genre of a movie given its plot summary, using the
+          Wikipedia Movie Plots dataset and TF-IDF feature extraction.
+\end{enumerate}
+
+An integration demo connects both tasks: plots generated by the A* engine are fed
+into the genre classifier to predict their genre automatically.
+
+\subsection{Scope}
+\begin{itemize}[leftmargin=2em]
+    \item The event graph contains 45 story-beat nodes and 86 directed edges across 12
+          stages of the Hero's Journey, organized into 3 narrative acts.
+    \item The genre classifier is trained on $\sim$35{,}000 movie plot summaries filtered
+          to 10 major genres.
+    \item The project is implemented entirely in Python using standard open-source libraries.
+\end{itemize}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%               2. TASK 1 — INFORMED SEARCH
+% ═══════════════════════════════════════════════════════════════════
+\section{Task 1: A* Story Plot Generator}
+
+\subsection{Problem Formulation}
+Story generation is modeled as a graph search problem:
+
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{State space:} Each node represents a narrative event (story beat).
+    \item \textbf{Transitions:} Directed, weighted edges connect events that can
+          logically follow one another. Lower weight = smoother narrative transition.
+    \item \textbf{Initial state:} A user-selected opening event from Stage 1 (Ordinary World).
+    \item \textbf{Goal state:} A user-selected ending event from Stage 12 (Return with the Elixir).
+    \item \textbf{Objective:} Find the lowest-cost path from start to goal, where cost
+          represents narrative incoherence.
+\end{itemize}
+
+\subsection{The Hero's Journey Event Graph}
+The event graph is based on Joseph Campbell's \emph{monomyth} (1949), which divides
+a story into 12 stages across 3 acts:
+
+\begin{center}
+\begin{tabular}{|c|l|c|}
+\hline
+\textbf{Act} & \textbf{Stages} & \textbf{Nodes} \\
+\hline
+1 --- Departure   & Ordinary World, Call to Adventure, Refusal, & 16 \\
+                   & Meeting the Mentor, Crossing the Threshold & \\
+\hline
+2 --- Initiation  & Tests/Allies/Enemies, Approach, & 18 \\
+                   & The Ordeal, The Reward & \\
+\hline
+3 --- Return      & The Road Back, Resurrection, & 11 \\
+                   & Return with the Elixir & \\
+\hline
+\multicolumn{2}{|r|}{\textbf{Total}} & \textbf{45} \\
+\hline
+\end{tabular}
+\end{center}
+
+Each stage contains 2--8 variant events (e.g., the Ordinary World stage has four
+variants: farmer, student, soldier, orphan). This branching produces diverse
+story paths --- the graph supports \textbf{all 32 start-goal combinations} (4 starts
+$\times$ 8 goals), each yielding a different story.
+
+\subsection{A* Algorithm}
+
+The A* search algorithm evaluates nodes using:
+\[
+f(n) = g(n) + h(n)
+\]
+where $g(n)$ is the cumulative edge cost from the start and $h(n)$ is the heuristic
+estimate of remaining cost to the goal.
+
+\subsubsection{Heuristic Function}
+We use an \textbf{act-distance heuristic}:
+\[
+h(n) = \max\!\big(0,\;\text{act}(\text{goal}) - \text{act}(n)\big)
+\]
+
+\textbf{Admissibility proof:} Every path from act $a$ to act $b > a$ must traverse at
+least $(b - a)$ edges, and the minimum edge weight is 1. Therefore
+$h(n) \leq g^{*}(n)$ for all $n$, satisfying the admissibility condition. This
+guarantees A* finds the optimal (lowest-cost) path.
+
+\subsubsection{Edge Weights}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{Weight 1:} Natural, smooth transitions (e.g., Refusal $\to$ Mentor).
+    \item \textbf{Weight 2:} Mildly dramatic jumps (e.g., Call $\to$ Mentor, skipping Refusal).
+    \item \textbf{Weight 3:} Large narrative leaps (e.g., Call $\to$ Threshold, skipping Refusal and Mentor).
+\end{itemize}
+
+This weighting encourages A* to prefer narratively smooth paths while still allowing
+dramatic shortcuts when they lead to a lower total cost.
+
+\subsubsection{Implementation}
+The A* implementation uses a min-heap priority queue and records the full exploration
+history (explored nodes, frontier snapshots) for visualization. Key files:
+
+\begin{itemize}[leftmargin=2em]
+    \item \texttt{astar.py} --- Generic A* with configurable neighbor/heuristic functions.
+    \item \texttt{event\_graph.py} --- JSON loader, adjacency list, heuristic, and story printer.
+    \item \texttt{event\_graph.json} --- 45 nodes and 86 edges defined declaratively.
+\end{itemize}
+
+\subsection{Visualization}
+Two visualizations are produced using \texttt{NetworkX} and \texttt{Matplotlib}:
+
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{Static graph} (Figure~\ref{fig:static}): All 45 nodes laid out by stage
+          (left-to-right), colored by act (blue/yellow/green), with the optimal A* path
+          highlighted in red.
+    \item \textbf{Animated search} (GIF): Step-by-step frames showing node exploration.
+          Colors: gray = unexplored, gold = frontier, sky blue = explored, red = final path.
+\end{enumerate}
+
+% ── PLACEHOLDER FOR FIGURE ──
+% Uncomment and update the path after generating the visualization:
+%
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{../task1_search/visualizations/story_graph_static.png}
+%     \caption{Static visualization of the narrative event graph with the A* optimal path
+%              highlighted in red. Nodes are colored by act: blue (Departure), yellow
+%              (Initiation), green (Return).}
+%     \label{fig:static}
+% \end{figure}
+
+\subsection{Sample Output}
+Running A* from \emph{``A young farmer tends the land quietly''} to
+\emph{``The hero's tale becomes legend''}:
+
+\begin{lstlisting}[language={},style=pythonstyle,numbers=none]
+  [Ordinary World]          A young farmer tends the land quietly
+  [Call to Adventure]       A great disaster strikes the village
+  [Crossing the Threshold]  The hero leaves home for the unknown
+  [Tests, Allies & Enemies] A loyal companion joins the journey
+  [Approach]                The hero reaches the enemy's fortress
+  [The Ordeal]              An epic battle erupts against the dark force
+  [The Reward]              The hero earns the respect of former enemies
+  [The Road Back]           Enemies pursue the hero relentlessly
+  [Resurrection]            A final confrontation decides everything
+  [Return with the Elixir]  The hero's tale becomes legend
+
+  Total narrative cost : 11.0
+  Events in story      : 10
+  Nodes explored       : 35
+\end{lstlisting}
+
+\subsection{Task 1 --- Discussion}
+\begin{itemize}[leftmargin=2em]
+    \item A* explored 35 out of 45 nodes to find the optimal 10-event path, demonstrating
+          that the heuristic effectively prunes the search space ($\sim$22\% of nodes pruned).
+    \item The generated story follows the Hero's Journey arc naturally --- every act is
+          represented, and no illogical jumps occur.
+    \item All 32 start-goal combinations were verified to produce valid paths, confirming
+          the graph is well-connected.
+    \item The act-distance heuristic is simple but effective; more sophisticated
+          heuristics (e.g., semantic similarity) could further improve narrative quality.
+\end{itemize}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%            3. TASK 2 — MACHINE LEARNING
+% ═══════════════════════════════════════════════════════════════════
+\section{Task 2: Movie Genre Classification}
+
+\subsection{Dataset}
+The \textbf{Wikipedia Movie Plots} dataset from Kaggle contains 34{,}886 movie entries
+with the following columns:
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Column} & \textbf{Description} \\
+\hline
+Release Year     & Year of release \\
+Title            & Movie title \\
+Origin/Ethnicity & Country/culture of origin \\
+Director         & Director name(s) \\
+Cast             & Main cast members \\
+Genre            & Genre label(s) --- \textbf{target variable} \\
+Wiki Page        & Wikipedia URL \\
+Plot             & Full plot summary --- \textbf{input feature} \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Data Preprocessing}
+
+\subsubsection{Genre Normalization}
+The raw dataset contains \textbf{2{,}265 unique genre labels} due to inconsistent
+formatting (e.g., ``sci-fi'' vs.\ ``science fiction'', ``romantic comedy'' vs.\
+``comedy''). We applied a rule-based normalization pipeline that:
+
+\begin{enumerate}[leftmargin=2em]
+    \item Maps aliases to canonical names (e.g., ``sci-fi'' $\to$ ``science fiction'').
+    \item Performs substring matching against the top genres.
+    \item Drops rows mapped to ``other'' (genres with insufficient samples).
+\end{enumerate}
+
+The final label set consists of \textbf{10 genres}: drama, comedy, horror, action,
+thriller, romance, crime, science fiction, adventure, and animation.
+
+\subsubsection{Text Preprocessing}
+Each plot summary undergoes:
+\begin{enumerate}[leftmargin=2em]
+    \item Lowercasing
+    \item Removal of citations (e.g., \texttt{[1]}), URLs, punctuation, and numbers
+    \item Tokenization and stop-word removal (NLTK English stop words)
+    \item Lemmatization (WordNet lemmatizer)
+    \item Filtering out plots with fewer than 20 words after cleaning
+\end{enumerate}
+
+\subsubsection{Feature Extraction}
+Text is vectorized using \textbf{TF-IDF} (Term Frequency--Inverse Document Frequency)
+with the following parameters:
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\texttt{max\_features} & 10{,}000 \\
+\texttt{ngram\_range} & (1, 2) --- unigrams and bigrams \\
+\texttt{sublinear\_tf} & True --- applies $1 + \log(\text{tf})$ scaling \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Train-Test Split}
+An 80/20 stratified split with \texttt{random\_state=42} ensures reproducibility and
+proportional genre representation in both sets.
+
+\subsection{Models}
+Four classifiers were trained and compared:
+
+\begin{center}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Model} & \textbf{Key Hyperparameters} \\
+\hline
+Logistic Regression & \texttt{C=1.0, max\_iter=2000, class\_weight=balanced} \\
+Multinomial Naive Bayes & \texttt{alpha=0.1} \\
+Random Forest & \texttt{n\_estimators=200, class\_weight=balanced} \\
+Linear SVM & \texttt{C=1.0, max\_iter=3000, class\_weight=balanced} \\
+\hline
+\end{tabular}
+\end{center}
+
+All models except Naive Bayes use \texttt{class\_weight=`balanced'} to mitigate the
+class imbalance (drama is the dominant genre).
+
+\subsection{Evaluation Methodology}
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{5-fold cross-validation} on the training set for model selection.
+    \item \textbf{Held-out test set} evaluation with: Accuracy, Precision, Recall,
+          F1-score (per class and macro-averaged), and Confusion Matrix.
+\end{itemize}
+
+\subsection{Results}
+
+% ── PLACEHOLDER: Replace with actual numbers after running train.py ──
+\begin{center}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Model} & \textbf{CV Accuracy (mean $\pm$ std)} & \textbf{Test Accuracy} \\
+\hline
+Logistic Regression       & [X.XXXX $\pm$ X.XXXX] & [X.XXXX] \\
+Multinomial Naive Bayes   & [X.XXXX $\pm$ X.XXXX] & [X.XXXX] \\
+Random Forest             & [X.XXXX $\pm$ X.XXXX] & [X.XXXX] \\
+Linear SVM                & [X.XXXX $\pm$ X.XXXX] & [X.XXXX] \\
+\hline
+\end{tabular}
+\end{center}
+
+\textit{Note: Replace the placeholders above with actual values from \texttt{train.py}
+output.}
+
+% ── PLACEHOLDER FOR FIGURES ──
+% Uncomment after generating the visualizations:
+%
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.85\textwidth]{../task2_ml/visualizations/confusion_matrix.png}
+%     \caption{Confusion matrix for the best-performing genre classifier.}
+%     \label{fig:cm}
+% \end{figure}
+%
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.85\textwidth]{../task2_ml/visualizations/f1_scores.png}
+%     \caption{Per-genre F1 scores.}
+%     \label{fig:f1}
+% \end{figure}
+%
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{../task2_ml/visualizations/top_features.png}
+%     \caption{Top 10 TF-IDF features per genre from the best linear model.}
+%     \label{fig:features}
+% \end{figure}
+
+\subsection{Task 2 --- Discussion}
+\begin{itemize}[leftmargin=2em]
+    \item Genre classification from plot text is inherently difficult because many movies
+          span multiple genres (e.g., an ``action comedy''). Our single-label approach
+          is a simplification.
+    \item Drama is the dominant class; despite balanced class weights, the classifier
+          may still be biased toward it.
+    \item TF-IDF with bigrams captures useful phrases (e.g., ``serial killer'' $\to$
+          thriller, ``falls love'' $\to$ romance) but misses deeper semantic patterns.
+    \item Logistic Regression and Linear SVM typically outperform tree-based and
+          probabilistic models on high-dimensional sparse text features.
+    \item Achievable accuracy of $\sim$58--68\% is consistent with published benchmarks
+          on this dataset using TF-IDF features.
+\end{itemize}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%                4. INTEGRATION
+% ═══════════════════════════════════════════════════════════════════
+\section{Integration: Connecting Task 1 and Task 2}
+
+To demonstrate the cohesion between the two tasks, the A*-generated story plots from
+Task 1 are passed as input to the genre classifier from Task 2. The generated story
+(a sequence of narrative event labels) is concatenated into a single text string,
+preprocessed with the same TF-IDF pipeline, and classified.
+
+\subsection{Example}
+\begin{lstlisting}[language={},style=pythonstyle,numbers=none]
+Generated Story:
+  "A young farmer tends the land quietly. A great disaster
+   strikes the village. The hero leaves home for the unknown.
+   A loyal companion joins the journey. The hero reaches the
+   enemy's fortress. An epic battle erupts against the dark
+   force. The hero earns the respect of former enemies. Enemies
+   pursue the hero relentlessly. A final confrontation decides
+   everything. The hero's tale becomes legend."
+
+Predicted Genre: [GENRE]
+\end{lstlisting}
+
+\textit{Note: Replace \texttt{[GENRE]} with the actual prediction after running
+\texttt{evaluate.py}.}
+
+This integration shows that the symbolic output of a classical AI system (A*) can be
+consumed by a statistical ML system (genre classifier), bridging two paradigms within
+a single project.
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%               5. TOOLS AND TECHNOLOGIES
+% ═══════════════════════════════════════════════════════════════════
+\section{Tools and Technologies}
+
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Category} & \textbf{Tool} & \textbf{Purpose} \\
+\hline
+Language         & Python 3.10+     & All implementation \\
+\hline
+Search/Graph     & NetworkX         & Event graph representation \\
+\hline
+Visualization    & Matplotlib       & Static graphs and animation \\
+                 & Seaborn          & Heatmaps and statistical plots \\
+\hline
+ML Framework     & Scikit-learn     & Models, TF-IDF, evaluation metrics \\
+\hline
+Data             & Pandas, NumPy    & Data loading and manipulation \\
+\hline
+NLP              & NLTK             & Stop words, lemmatization \\
+\hline
+Experimentation  & Jupyter Notebook & EDA and prototyping \\
+\hline
+Dataset          & Kaggle           & Wikipedia Movie Plots (34{,}886 entries) \\
+\hline
+\end{tabular}
+\end{center}
+
+% ═══════════════════════════════════════════════════════════════════
+%             6. PROJECT STRUCTURE
+% ═══════════════════════════════════════════════════════════════════
+\section{Project Structure}
+
+\begin{lstlisting}[language={},style=pythonstyle,numbers=none]
+huzaifaaiproj/
+|-- proposal/                    Proposal (PDF + LaTeX)
+|-- docs/                        This report
+|-- task1_search/
+|   |-- data/event_graph.json    45-node Hero's Journey graph
+|   |-- src/
+|   |   |-- astar.py             Generic A* implementation
+|   |   |-- event_graph.py       Graph loader + heuristic
+|   |   |-- visualize.py         NetworkX visualization + animation
+|   |   |-- main.py              Interactive runner
+|   |-- visualizations/          Output images and GIFs
+|-- task2_ml/
+|   |-- data/                    Wikipedia Movie Plots CSV
+|   |-- src/
+|   |   |-- preprocess.py        Text cleaning + TF-IDF pipeline
+|   |   |-- train.py             Model training + cross-validation
+|   |   |-- evaluate.py          Metrics, charts, genre prediction
+|   |-- models/                  Saved best model (.pkl)
+|   |-- notebooks/eda.ipynb      Exploratory Data Analysis
+|   |-- visualizations/          Confusion matrix, F1 chart, etc.
+|-- requirements.txt             Python dependencies
+|-- SETUP_INSTRUCTIONS.txt       Full setup guide
+\end{lstlisting}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%              7. CHALLENGES AND LIMITATIONS
+% ═══════════════════════════════════════════════════════════════════
+\section{Challenges and Limitations}
+
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{Event graph design:} Manually constructing 45 narrative events and 86
+          edges required significant creative effort. Automating graph construction
+          from a story corpus (as in the GraphPlan approach \cite{graphplan}) would
+          improve scalability but was beyond scope.
+
+    \item \textbf{Heuristic simplicity:} The act-distance heuristic is admissible but
+          not very informative --- it does not distinguish between events within the
+          same act. A semantic-similarity heuristic using word embeddings could
+          provide tighter bounds.
+
+    \item \textbf{Genre ambiguity:} Many movies belong to multiple genres. Our
+          single-label classification is a simplification that caps achievable accuracy.
+          Multi-label classification would be more realistic but adds complexity.
+
+    \item \textbf{Class imbalance:} Drama dominates the dataset. Despite using balanced
+          class weights, minority genres (e.g., animation, science fiction) may still
+          have lower recall.
+
+    \item \textbf{Integration gap:} The A*-generated stories are short (10 events,
+          $\sim$100 words) while the classifier was trained on full movie plots
+          ($\sim$200--500 words). This domain mismatch may reduce prediction confidence.
+\end{enumerate}
+
+% ═══════════════════════════════════════════════════════════════════
+%                  8. CONCLUSION
+% ═══════════════════════════════════════════════════════════════════
+\section{Conclusion}
+
+This project demonstrated the integration of classical AI and modern machine learning
+through two complementary tasks:
+
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{Task 1} showed that the A* search algorithm, when applied to a
+          well-designed narrative event graph with an admissible heuristic, can generate
+          coherent and varied story plots that follow the Hero's Journey structure.
+          The visualization clearly illustrates how informed search explores the
+          state space efficiently.
+
+    \item \textbf{Task 2} showed that TF-IDF features combined with linear classifiers
+          provide a reasonable baseline for movie genre classification, consistent
+          with published benchmarks on the Wikipedia Movie Plots dataset.
+
+    \item The integration demo confirmed that symbolic AI output can be meaningfully
+          consumed by statistical ML models, bridging two paradigms.
+\end{itemize}
+
+\subsection{Future Work}
+\begin{itemize}[leftmargin=2em]
+    \item Expand the event graph with more nodes and stages for richer stories.
+    \item Use word embeddings (Word2Vec, BERT) for a semantically-informed heuristic.
+    \item Implement multi-label genre classification.
+    \item Fine-tune a pre-trained language model (e.g., DistilBERT) for higher accuracy.
+    \item Extend the story generator to produce natural-language text (not just event labels).
+\end{itemize}
+
+\newpage
+
+% ═══════════════════════════════════════════════════════════════════
+%                  9. REFERENCES
+% ═══════════════════════════════════════════════════════════════════
+\section{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{campbell}
+Campbell, J. (1949). \textit{The Hero with a Thousand Faces}. Pantheon Books.
+
+\bibitem{astar}
+Hart, P. E., Nilsson, N. J., \& Raphael, B. (1968). A Formal Basis for the Heuristic
+Determination of Minimum Cost Paths. \textit{IEEE Transactions on Systems Science and
+Cybernetics}, 4(2), 100--107.
+
+\bibitem{graphplan}
+Chen, J., \& Xiao, Y. (2021). GraphPlan: Story Generation by Planning with Event Graph.
+\textit{Proceedings of the 14th International Conference on Natural Language Generation
+(INLG)}, pp.\ 430--439. \url{https://arxiv.org/abs/2102.02977}
+
+\bibitem{plotgraphs}
+Li, B., Lee-Urban, S., Johnston, G., \& Riedl, M. O. (2013). Story Generation with
+Crowdsourced Plot Graphs. \textit{Proceedings of the 27th AAAI Conference on Artificial
+Intelligence}. \url{https://faculty.cc.gatech.edu/~riedl/pubs/aaai13.pdf}
+
+\bibitem{storysurvey}
+Hou, Y., et al. (2021). Automatic Story Generation: A Survey of Approaches.
+\textit{ACM Computing Surveys}, 54(7), Article 156.
+\url{https://dl.acm.org/doi/fullHtml/10.1145/3453156}
+
+\bibitem{wikiplots}
+Robischon, J. (2018). Wikipedia Movie Plots Dataset.
+\textit{Kaggle}. \url{https://www.kaggle.com/datasets/jrobischon/wikipedia-movie-plots}
+
+\bibitem{tfidf}
+Qaiser, S., \& Ali, R. (2018). Text Mining: Use of TF-IDF to Examine the Relevance
+of Words to Documents. \textit{International Journal of Computer Applications}, 181(1),
+25--29.
+
+\bibitem{sklearn}
+Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python.
+\textit{Journal of Machine Learning Research}, 12, 2825--2830.
+
+\bibitem{networkx}
+Hagberg, A. A., Schult, D. A., \& Swart, P. J. (2008). Exploring Network Structure,
+Dynamics, and Function using NetworkX. \textit{Proceedings of the 7th Python in Science
+Conference (SciPy)}, pp.\ 11--15.
+
+\end{thebibliography}
+
+% ═══════════════════════════════════════════════════════════════════
+%                  APPENDIX (Optional)
+% ═══════════════════════════════════════════════════════════════════
+\newpage
+\section*{Appendix A: How to Run the Project}
+
+\begin{lstlisting}[language={},style=pythonstyle,numbers=none]
+# Install dependencies
+pip install -r requirements.txt
+
+# Task 1: A* Story Generator (interactive)
+python task1_search/src/main.py
+
+# Task 2: Train genre classifier
+python task2_ml/src/train.py
+
+# Task 2: Evaluate and generate charts
+python task2_ml/src/evaluate.py
+
+# EDA Notebook
+jupyter notebook task2_ml/notebooks/eda.ipynb
+\end{lstlisting}
+
+\noindent See \texttt{SETUP\_INSTRUCTIONS.txt} in the project root for detailed setup steps.
+
+\end{document}

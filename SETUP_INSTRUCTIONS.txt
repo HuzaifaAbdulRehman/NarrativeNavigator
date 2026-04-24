@@ -1,0 +1,286 @@
+============================================================
+  SETUP INSTRUCTIONS — AI Story Plot Generator Project
+  FAST NUCES Karachi | AI/ML Course | Spring 2026
+============================================================
+
+Follow these steps EXACTLY after unzipping the folder on
+your other laptop. Tested on macOS and Windows.
+
+============================================================
+STEP 1: INSTALL PYTHON (if not already installed)
+============================================================
+
+Download Python 3.10 or above from:
+  https://www.python.org/downloads/
+
+IMPORTANT (Windows only):
+  - During installation, CHECK the box "Add Python to PATH"
+  - Restart your terminal after installing
+
+Verify installation:
+  python --version
+  (should show Python 3.10 or higher)
+
+NOTE: On macOS you may need to use "python3" instead of "python"
+      and "pip3" instead of "pip" in all commands below.
+
+============================================================
+STEP 2: INSTALL DEPENDENCIES
+============================================================
+
+Open terminal/command prompt, navigate to the project folder:
+
+  cd path/to/huzaifaaiproj
+
+Then run:
+
+  pip install -r requirements.txt
+
+This installs: numpy, pandas, scikit-learn, matplotlib,
+seaborn, networkx, nltk, jupyter
+
+If you get "pip not found", try:
+  pip3 install -r requirements.txt
+
+If you get permission error on macOS:
+  pip3 install --break-system-packages -r requirements.txt
+
+If you get permission error on Windows:
+  pip install --user -r requirements.txt
+
+============================================================
+STEP 3: DOWNLOAD NLTK DATA (one-time, auto-downloads on first run)
+============================================================
+
+This happens automatically when you run the code.
+But if it fails, manually run:
+
+  python -c "import nltk; nltk.download('stopwords'); nltk.download('wordnet')"
+
+============================================================
+STEP 4: RUN TASK 1 — A* Story Plot Generator
+============================================================
+
+This works IMMEDIATELY, no dataset needed.
+
+  python task1_search/src/main.py
+
+What happens:
+  1. You pick a starting event (e.g., "A young farmer tends the land")
+  2. You pick an ending event (e.g., "The hero's tale becomes legend")
+  3. A* generates a coherent story path
+  4. A graph visualization pops up showing the path
+  5. Optionally generates a step-by-step animation GIF
+
+Output files saved in: task1_search/visualizations/
+  - story_graph_static.png   (graph with path highlighted)
+  - search_animation.gif     (step-by-step A* animation)
+
+============================================================
+STEP 5: DOWNLOAD DATASET FOR TASK 2
+============================================================
+
+1. Go to: https://www.kaggle.com/datasets/jrobischon/wikipedia-movie-plots
+2. Click "Download" (you need a free Kaggle account)
+3. Unzip the downloaded file
+4. Find the CSV file (named "wiki_movie_plots.csv" or similar)
+5. Place it in: task2_ml/data/wiki_movie_plots.csv
+
+The exact path must be:
+  huzaifaaiproj/task2_ml/data/wiki_movie_plots.csv
+
+============================================================
+STEP 6: RUN TASK 2 — Genre Classification
+============================================================
+
+A) Run the EDA notebook (optional, for exploration):
+   jupyter notebook task2_ml/notebooks/eda.ipynb
+
+B) Train the models:
+   python task2_ml/src/train.py
+
+   This will:
+   - Load and preprocess 34,886 movie plots
+   - Train 4 models (Logistic Regression, Naive Bayes, Random Forest, SVM)
+   - Cross-validate each model
+   - Print accuracy scores
+   - Save the best model to task2_ml/models/best_genre_classifier.pkl
+
+   Expected time: 2-5 minutes depending on your laptop
+
+C) Evaluate and generate charts:
+   python task2_ml/src/evaluate.py
+
+   This will:
+   - Generate confusion matrix heatmap
+   - Generate per-genre F1 score bar chart
+   - Generate top TF-IDF features per genre chart
+   - Demo: predict genre of an A*-generated story
+   - Save everything to task2_ml/visualizations/
+
+Output files saved in: task2_ml/visualizations/
+  - confusion_matrix.png
+  - f1_scores.png
+  - top_features.png
+
+============================================================
+STEP 7: FILL IN YOUR DETAILS (Proposal + Report)
+============================================================
+
+BOTH the proposal and final report have placeholders you MUST
+fill in before submitting. Open these files in any text editor:
+
+FILE 1: proposal/AI_Project_Proposal.tex
+FILE 2: docs/Final_Report.tex
+
+In BOTH files, search and replace:
+  [Instructor Name]   → Your professor's actual name
+  [Date]              → Submission date (e.g., May 25, 2026)
+
+For the cover page, write your details on the blanks:
+  Student 1 Name: ___  → Your name
+  Roll Number: ___     → Your roll number
+  Student 2 Name: ___  → Partner's name (or remove if solo)
+  Roll Number: ___     → Partner's roll number (or remove if solo)
+
+============================================================
+STEP 8: FILL IN RESULTS IN FINAL REPORT
+============================================================
+
+After running train.py (Step 6B), it prints a results table like:
+
+  Model                       CV Acc   Test Acc
+  Logistic Regression         0.5912   0.6034  <-- BEST
+  Multinomial Naive Bayes     0.5523   0.5601
+  ...
+
+Open docs/Final_Report.tex and find this section (around line 370):
+
+  Logistic Regression       & [X.XXXX $\pm$ X.XXXX] & [X.XXXX] \\
+
+Replace [X.XXXX] with the actual numbers from train.py output.
+
+Also find (around line 425):
+
+  Predicted Genre: [GENRE]
+
+Replace [GENRE] with the actual genre printed by evaluate.py.
+
+============================================================
+STEP 9: ADD IMAGES TO FINAL REPORT
+============================================================
+
+After running Task 1 (Step 4) and Task 2 evaluate.py (Step 6C),
+you will have these image files:
+
+  task1_search/visualizations/story_graph_static.png
+  task2_ml/visualizations/confusion_matrix.png
+  task2_ml/visualizations/f1_scores.png
+  task2_ml/visualizations/top_features.png
+
+To include them in the report, open docs/Final_Report.tex and
+find these COMMENTED-OUT blocks (they start with %):
+
+BLOCK 1 (around line 270) — Task 1 graph:
+  Remove the % from these lines:
+    % \begin{figure}[H]
+    %     \centering
+    %     \includegraphics[width=\textwidth]{../task1_search/visualizations/story_graph_static.png}
+    %     \caption{Static visualization...}
+    %     \label{fig:static}
+    % \end{figure}
+
+  So it becomes:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{../task1_search/visualizations/story_graph_static.png}
+        \caption{Static visualization...}
+        \label{fig:static}
+    \end{figure}
+
+BLOCK 2 (around line 395) — Confusion matrix:
+  Same thing, remove the % from:
+    % \begin{figure}[H]
+    %     \centering
+    %     \includegraphics[width=0.85\textwidth]{../task2_ml/visualizations/confusion_matrix.png}
+    ...
+
+BLOCK 3 (around line 402) — F1 scores:
+  Remove % from the f1_scores.png figure block.
+
+BLOCK 4 (around line 408) — Top features:
+  Remove % from the top_features.png figure block.
+
+NOTE: If compiling on Overleaf, you need to UPLOAD the image
+files to Overleaf too. Then change the paths to just the
+filename (e.g., story_graph_static.png instead of the full
+relative path). Put all images in the same Overleaf folder.
+
+============================================================
+STEP 10: COMPILE PROPOSAL AND FINAL REPORT
+============================================================
+
+The LaTeX files are:
+  proposal/AI_Project_Proposal.tex   (proposal)
+  docs/Final_Report.tex              (final report)
+
+Option A — Online via Overleaf (easiest):
+  1. Go to https://www.overleaf.com (free account)
+  2. New Project > Upload Project
+  3. Upload the .tex file
+  4. If adding images: upload the PNG files too
+  5. Click "Recompile" > Download PDF
+
+Option B — Local (if LaTeX is installed):
+  cd proposal && pdflatex AI_Project_Proposal.tex
+  cd docs && pdflatex Final_Report.tex
+
+============================================================
+COMPLETE CHECKLIST — DO NOT SKIP ANY STEP
+============================================================
+
+  [ ] Step 1:  Python 3.10+ installed
+  [ ] Step 2:  pip install -r requirements.txt
+  [ ] Step 3:  NLTK data (auto-downloads)
+  [ ] Step 4:  Run Task 1: python task1_search/src/main.py
+  [ ] Step 5:  Download Kaggle dataset → task2_ml/data/
+  [ ] Step 6A: (Optional) jupyter notebook eda.ipynb
+  [ ] Step 6B: Run Task 2 training: python task2_ml/src/train.py
+  [ ] Step 6C: Run Task 2 evaluation: python task2_ml/src/evaluate.py
+  [ ] Step 7:  Fill names/roll#/instructor in BOTH .tex files
+  [ ] Step 8:  Copy accuracy numbers into Final Report
+  [ ] Step 9:  Uncomment image blocks in Final Report
+  [ ] Step 10: Compile both .tex files on Overleaf → download PDFs
+  [ ] DONE!    Submit proposal PDF + final report PDF + code zip
+
+============================================================
+TROUBLESHOOTING
+============================================================
+
+Problem: "ModuleNotFoundError: No module named 'xxx'"
+  Fix: pip install xxx
+
+Problem: "python not found"
+  Fix: Try "python3" instead, or reinstall Python with PATH enabled
+
+Problem: Matplotlib window doesn't open
+  Fix: You may need a display backend. The code auto-saves to files,
+       so check the visualizations/ folders for output images.
+
+Problem: "FileNotFoundError: Dataset not found"
+  Fix: Make sure wiki_movie_plots.csv is in task2_ml/data/
+
+Problem: NLTK download fails
+  Fix: python -c "import nltk; nltk.download('all')"
+
+============================================================
+QUICK REFERENCE — ALL COMMANDS
+============================================================
+
+  pip install -r requirements.txt           # install everything
+  python task1_search/src/main.py           # run Task 1
+  python task2_ml/src/train.py              # train Task 2
+  python task2_ml/src/evaluate.py           # evaluate Task 2
+  jupyter notebook task2_ml/notebooks/eda.ipynb  # EDA notebook
+
+============================================================
