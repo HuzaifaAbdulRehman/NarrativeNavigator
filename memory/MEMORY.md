@@ -1,3 +1,0 @@
-- [AI Story Plot Generator Project](project_overview.md) — FAST NUCES AI/ML course, A* story gen + genre classifier, Spring 2026
-- [Wikipedia Movie Plots Dataset](research_task2_dataset.md) — 34.8K rows, TF-IDF benchmarks ~58-68%, preprocessing needs
-- [A* Story Generation Research](research_task1_search.md) — Hero's Journey graph, heuristic design, visualization, academic papers

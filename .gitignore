@@ -59,3 +59,8 @@ task1_search/visualizations/*.gif
 *.out
 *.synctex.gz
 *.toc
+
+# Local agent tooling
+.claude/
+CLAUDE.md
+memory/
